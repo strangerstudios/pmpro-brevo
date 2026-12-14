@@ -25,5 +25,6 @@ if ( function_exists( 'as_unschedule_all_actions' ) ) {
 
 delete_option( 'pmprobrevo_options' );
 delete_transient( 'pmprobrevo_all_lists' );
+delete_transient( 'pmprobrevo_lists_unavailable' );
 delete_metadata( 'user', 0, 'pmprobrevo_contact_id', '', true );
 delete_metadata( 'user', 0, 'pmprobrevo_synced', '', true );

@@ -145,7 +145,17 @@ function pmprobrevo_handle_task_result( $result, $hook, $args, $attempt, $in_act
 	 */
 	$max_retries = (int) apply_filters( 'pmprobrevo_max_sync_retries', 5 );
 
-	if ( PMPro_Brevo_API::is_retryable_error( $result ) && $attempt < $max_retries && class_exists( 'PMPro_Action_Scheduler' ) ) {
+	$retryable = PMPro_Brevo_API::is_retryable_error( $result );
+
+	// A list deleted in Brevo since the lists were cached makes requests fail with a 400.
+	// Refresh the cached lists, and retry if that dropped a list, since the retry will leave it out.
+	$cached_lists = get_transient( 'pmprobrevo_all_lists' );
+	if ( ! $retryable && 400 === PMPro_Brevo_API::get_error_status( $result ) && ! empty( $cached_lists ) ) {
+		$fresh_list_ids = pmprobrevo_get_brevo_list_ids( true );
+		$retryable      = null !== $fresh_list_ids && ! empty( array_diff( array_map( 'intval', wp_list_pluck( $cached_lists, 'id' ) ), $fresh_list_ids ) );
+	}
+
+	if ( $retryable && $attempt < $max_retries && class_exists( 'PMPro_Action_Scheduler' ) ) {
 		$error_data  = $result->get_error_data();
 		$retry_after = ( is_array( $error_data ) && ! empty( $error_data['retry_after'] ) ) ? (int) $error_data['retry_after'] : 0;
 		$delay       = max( MINUTE_IN_SECONDS * pow( 2, $attempt ), $retry_after + 5 );
@@ -228,6 +238,13 @@ function pmprobrevo_sync_contact_for_user( $user_id, $update_lists = true ) {
 		$subscribe_lists = array_merge( $subscribe_lists, $level_lists );
 	}
 	$subscribe_lists = array_values( array_unique( array_map( 'intval', array_filter( $subscribe_lists ) ) ) );
+
+	// Leave out lists that were deleted in Brevo, because one unknown list ID makes the whole request fail.
+	$brevo_list_ids = $update_lists ? pmprobrevo_get_brevo_list_ids() : null;
+	if ( null !== $brevo_list_ids && array_diff( $subscribe_lists, $brevo_list_ids ) ) {
+		$log            .= "Skipping assigned list IDs that are not in Brevo: " . implode( ', ', array_diff( $subscribe_lists, $brevo_list_ids ) ) . ". ";
+		$subscribe_lists = array_values( array_intersect( $subscribe_lists, $brevo_list_ids ) );
+	}
 	$log .= "Lists to assign: " . ( ! empty( $subscribe_lists ) ? implode( ', ', $subscribe_lists ) : 'none' ) . ". ";
 
 	// ------------------------------------------------------------------
@@ -279,6 +296,10 @@ function pmprobrevo_sync_contact_for_user( $user_id, $update_lists = true ) {
 	$unsubscribe     = isset( $options['unsubscribe'] ) ? $options['unsubscribe'] : 'yes';
 	if ( $update_lists && 'yes' === $unsubscribe ) {
 		$lists_to_remove = array_values( array_diff( pmprobrevo_get_controlled_list_ids(), $subscribe_lists ) );
+		if ( null !== $brevo_list_ids && array_diff( $lists_to_remove, $brevo_list_ids ) ) {
+			$log            .= "Skipping list IDs to remove that are not in Brevo: " . implode( ', ', array_diff( $lists_to_remove, $brevo_list_ids ) ) . ". ";
+			$lists_to_remove = array_values( array_intersect( $lists_to_remove, $brevo_list_ids ) );
+		}
 		$log .= "Lists to remove: " . ( ! empty( $lists_to_remove ) ? implode( ', ', $lists_to_remove ) : 'none' ) . ". ";
 	} elseif ( 'no' === $unsubscribe ) {
 		$log .= "List removal is disabled. ";
@@ -444,6 +465,11 @@ function pmprobrevo_remove_contact_from_controlled_lists( $contact_id, $email ) 
 	}
 
 	$lists_to_remove = pmprobrevo_get_controlled_list_ids();
+	$brevo_list_ids  = pmprobrevo_get_brevo_list_ids();
+	if ( null !== $brevo_list_ids && array_diff( $lists_to_remove, $brevo_list_ids ) ) {
+		pmprobrevo_debug_log( "Removing deleted user's contact (email: {$email}): skipping list IDs that are not in Brevo: " . implode( ', ', array_diff( $lists_to_remove, $brevo_list_ids ) ) . '.' );
+		$lists_to_remove = array_values( array_intersect( $lists_to_remove, $brevo_list_ids ) );
+	}
 	if ( empty( $lists_to_remove ) ) {
 		return true;
 	}
@@ -526,6 +552,32 @@ function pmprobrevo_is_identifier_conflict( $result ) {
 // ------------------------------------------------------------------
 // Helpers
 // ------------------------------------------------------------------
+
+/**
+ * Get the IDs of the lists in the connected Brevo account.
+ *
+ * Uses the cached lists unless a refresh is requested.
+ * A failed lookup is remembered for a few minutes, so syncs during a Brevo outage don't each wait on it.
+ *
+ * @since TBD
+ *
+ * @param bool $force_refresh Skip the cache.
+ * @return int[]|null List IDs, or null if the lists could not be loaded.
+ */
+function pmprobrevo_get_brevo_list_ids( $force_refresh = false ) {
+	if ( ! $force_refresh && get_transient( 'pmprobrevo_lists_unavailable' ) ) {
+		return null;
+	}
+
+	$lists = PMPro_Brevo_API::get_instance()->get_lists( $force_refresh );
+	if ( empty( $lists ) ) {
+		set_transient( 'pmprobrevo_lists_unavailable', 1, 5 * MINUTE_IN_SECONDS );
+		return null;
+	}
+
+	delete_transient( 'pmprobrevo_lists_unavailable' );
+	return array_map( 'intval', wp_list_pluck( $lists, 'id' ) );
+}
 
 /**
  * Get all list IDs that PMPro controls.
