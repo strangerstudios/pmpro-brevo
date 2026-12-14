@@ -4,7 +4,7 @@
  *
  * Brevo contacts and lists are not changed.
  *
- * @since TBD
+ * @since 1.0
  */
 
 defined( 'WP_UNINSTALL_PLUGIN' ) || exit;

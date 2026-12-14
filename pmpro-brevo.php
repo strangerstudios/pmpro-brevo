@@ -13,7 +13,7 @@
  *
  * Requires PHP: 7.4
  * Requires at least: 5.6
- * Tested up to: 7.1
+ * Tested up to: 7.2
 */
 
 defined( 'ABSPATH' ) || exit;
@@ -25,7 +25,7 @@ define( 'PMPROBREVO_BASENAME', plugin_basename( __FILE__ ) );
 /**
  * Load plugin files after all plugins have loaded.
  *
- * @since TBD
+ * @since 1.0
  */
 function pmprobrevo_load_plugin() {
 	if ( ! defined( 'PMPRO_VERSION' ) ) {
@@ -41,7 +41,7 @@ add_action( 'plugins_loaded', 'pmprobrevo_load_plugin' );
 /**
  * Load the plugin's bundled translations.
  *
- * @since TBD
+ * @since 1.0
  */
 function pmprobrevo_load_textdomain() {
 	load_plugin_textdomain( 'pmpro-brevo', false, dirname( PMPROBREVO_BASENAME ) . '/languages' );
@@ -51,7 +51,7 @@ add_action( 'init', 'pmprobrevo_load_textdomain' );
 /**
  * Show a notice after the plugin is activated.
  *
- * @since TBD
+ * @since 1.0
  */
 function pmprobrevo_activation() {
 	set_transient( 'pmprobrevo-admin-notice', true, 5 );
@@ -61,7 +61,7 @@ register_activation_hook( __FILE__, 'pmprobrevo_activation' );
 /**
  * Admin notice on activation.
  *
- * @since TBD
+ * @since 1.0
  */
 function pmprobrevo_admin_notice() {
 	if ( get_transient( 'pmprobrevo-admin-notice' ) ) {
@@ -85,7 +85,7 @@ add_action( 'admin_notices', 'pmprobrevo_admin_notice' );
 /**
  * Add a Settings link to the plugin action links.
  *
- * @since TBD
+ * @since 1.0
  *
  * @param array $links Array of links.
  * @return array
@@ -104,7 +104,7 @@ add_filter( 'plugin_action_links_' . PMPROBREVO_BASENAME, 'pmprobrevo_plugin_act
 /**
  * Add Docs and Support links to the plugin row meta.
  *
- * @since TBD
+ * @since 1.0
  *
  * @param array  $links Array of links.
  * @param string $file  Plugin basename.
@@ -125,7 +125,7 @@ add_filter( 'plugin_row_meta', 'pmprobrevo_plugin_row_meta', 10, 2 );
 /**
  * Show an admin notice if PMPro is not active.
  *
- * @since TBD
+ * @since 1.0
  */
 function pmprobrevo_admin_notice_no_pmpro() {
 	if ( defined( 'PMPRO_VERSION' ) ) {

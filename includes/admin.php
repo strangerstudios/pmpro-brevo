@@ -2,7 +2,7 @@
 /**
  * Admin settings page.
  *
- * @since TBD
+ * @since 1.0
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -10,7 +10,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Add Brevo settings link to PMPro settings menu.
  *
- * @since TBD
+ * @since 1.0
  */
 function pmprobrevo_admin_menu() {
 	add_submenu_page(
@@ -27,7 +27,7 @@ add_action( 'admin_menu', 'pmprobrevo_admin_menu' );
 /**
  * Render the Brevo settings page.
  *
- * @since TBD
+ * @since 1.0
  */
 function pmprobrevo_settings_page() {
 	// Get existing options.
@@ -441,7 +441,7 @@ function pmprobrevo_settings_page() {
 /**
  * Mask an API key for display, keeping only the last four characters.
  *
- * @since TBD
+ * @since 1.0
  *
  * @param string $api_key API key.
  * @return string Masked key.
@@ -455,7 +455,7 @@ function pmprobrevo_mask_api_key( $api_key ) {
  *
  * Brevo list IDs and contact IDs are per-account, so mappings and stored IDs from the old account would point at unrelated lists and contacts.
  *
- * @since TBD
+ * @since 1.0
  *
  * @param array $options Plugin options.
  * @return array Options without list assignments.

@@ -5,7 +5,7 @@
  * Uses the Brevo v3 REST API (api.brevo.com/v3).
  * Authentication is an API key sent in the `api-key` header.
  *
- * @since TBD
+ * @since 1.0
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -50,7 +50,7 @@ class PMPro_Brevo_API {
 	/**
 	 * Get singleton instance.
 	 *
-	 * @since TBD
+	 * @since 1.0
 	 *
 	 * @return PMPro_Brevo_API
 	 */
@@ -75,7 +75,7 @@ class PMPro_Brevo_API {
 	/**
 	 * Check if the API is connected (key is set).
 	 *
-	 * @since TBD
+	 * @since 1.0
 	 *
 	 * @return bool
 	 */
@@ -86,7 +86,7 @@ class PMPro_Brevo_API {
 	/**
 	 * Replace the API key used for requests, e.g. right after a new key is saved.
 	 *
-	 * @since TBD
+	 * @since 1.0
 	 *
 	 * @param string $api_key API key.
 	 */
@@ -99,7 +99,7 @@ class PMPro_Brevo_API {
 	/**
 	 * Make an API request.
 	 *
-	 * @since TBD
+	 * @since 1.0
 	 *
 	 * @param string $endpoint Relative endpoint (e.g. '/contacts').
 	 * @param string $method   HTTP method.
@@ -170,7 +170,7 @@ class PMPro_Brevo_API {
 	/**
 	 * Get the HTTP status code from an error returned by request().
 	 *
-	 * @since TBD
+	 * @since 1.0
 	 *
 	 * @param WP_Error $error Error returned by request().
 	 * @return int HTTP status, or 0 for a transport error (timeout, DNS, etc.).
@@ -185,7 +185,7 @@ class PMPro_Brevo_API {
 	 *
 	 * Transport errors, 408, 425, 429 and 5xx responses are retryable.
 	 *
-	 * @since TBD
+	 * @since 1.0
 	 *
 	 * @param WP_Error $error Error returned by request().
 	 * @return bool
@@ -208,7 +208,7 @@ class PMPro_Brevo_API {
 	 *
 	 * Used to test the connection and to tell whether a new API key belongs to a different account.
 	 *
-	 * @since TBD
+	 * @since 1.0
 	 *
 	 * @return array|WP_Error Account data (email, companyName, organization_id, ...).
 	 */
@@ -219,7 +219,7 @@ class PMPro_Brevo_API {
 	/**
 	 * Get a stable identifier for a Brevo account.
 	 *
-	 * @since TBD
+	 * @since 1.0
 	 *
 	 * @param array $account Account data from get_account().
 	 * @return string Account identifier, or an empty string if none is available.
@@ -244,7 +244,7 @@ class PMPro_Brevo_API {
 	/**
 	 * Get all lists from Brevo with transient caching.
 	 *
-	 * @since TBD
+	 * @since 1.0
 	 *
 	 * @param bool $force_refresh Skip the cache.
 	 * @return array
@@ -314,7 +314,7 @@ class PMPro_Brevo_API {
 	/**
 	 * Get a contact by email address.
 	 *
-	 * @since TBD
+	 * @since 1.0
 	 *
 	 * @param string $email Contact email address.
 	 * @return array|WP_Error Contact data (id, email, emailBlacklisted, listIds, ...).
@@ -326,7 +326,7 @@ class PMPro_Brevo_API {
 	/**
 	 * Get a contact by its Brevo contact ID.
 	 *
-	 * @since TBD
+	 * @since 1.0
 	 *
 	 * @param int $contact_id Brevo contact ID.
 	 * @return array|WP_Error Contact data. WP_Error with status 404 if the contact no longer exists.
@@ -342,7 +342,7 @@ class PMPro_Brevo_API {
 	 * listIds are added, not replaced, and omitted attributes are untouched.
 	 * Returns 201 with the new ID on create, or 204 with no body on update.
 	 *
-	 * @since TBD
+	 * @since 1.0
 	 *
 	 * @param array $contact_data Contact data.
 	 * @return array|WP_Error Response data.
@@ -359,7 +359,7 @@ class PMPro_Brevo_API {
 	 * so an email address change updates the contact rather than creating a new one.
 	 * A new email is passed as the EMAIL attribute. Returns 204 with no body on success.
 	 *
-	 * @since TBD
+	 * @since 1.0
 	 *
 	 * @param int   $contact_id   Brevo contact ID.
 	 * @param array $contact_data Contact data (attributes, listIds, unlinkListIds, emailBlacklisted).
@@ -375,7 +375,7 @@ class PMPro_Brevo_API {
 	 * Used to remove lists from a contact when its Brevo ID isn't known.
 	 * Returns a 404 WP_Error if no contact has this email.
 	 *
-	 * @since TBD
+	 * @since 1.0
 	 *
 	 * @param string $email        Contact email address.
 	 * @param array  $contact_data Contact data (attributes, listIds, unlinkListIds).

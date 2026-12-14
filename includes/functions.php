@@ -5,7 +5,7 @@
  * Handles syncing membership level changes and profile updates
  * to Brevo lists.
  *
- * @since TBD
+ * @since 1.0
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -17,7 +17,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Get the location of the PMPro Brevo log file.
  *
- * @since TBD
+ * @since 1.0
  *
  * @return string The log file path, or an empty string if no path is available.
  */
@@ -31,7 +31,7 @@ function pmprobrevo_get_log_file_path() {
 /**
  * Maybe add an entry to the debug log.
  *
- * @since TBD
+ * @since 1.0
  *
  * @param string $message The log message.
  */
@@ -62,7 +62,7 @@ function pmprobrevo_debug_log( $message ) {
 /**
  * Check whether background processing is available and enabled.
  *
- * @since TBD
+ * @since 1.0
  *
  * @return bool
  */
@@ -76,7 +76,7 @@ function pmprobrevo_use_async() {
 /**
  * Enqueue a sync for a user, either via Action Scheduler or immediately.
  *
- * @since TBD
+ * @since 1.0
  *
  * @param int  $user_id      WordPress user ID.
  * @param bool $update_lists Whether to sync list memberships.
@@ -99,7 +99,7 @@ function pmprobrevo_enqueue_sync_for_user( $user_id, $update_lists = true ) {
 /**
  * Run a queued user sync from Action Scheduler.
  *
- * @since TBD
+ * @since 1.0
  *
  * @param int  $user_id      WordPress user ID.
  * @param bool $update_lists Whether to sync list memberships.
@@ -122,7 +122,7 @@ add_action( 'pmprobrevo_sync_contact_for_user', 'pmprobrevo_run_sync_task', 10, 
  * Retries use exponential backoff and respect Brevo's rate limit reset time.
  * When the task is out of retries, a task running in Action Scheduler throws so it is recorded as failed.
  *
- * @since TBD
+ * @since 1.0
  *
  * @param true|WP_Error $result                 Result of the task.
  * @param string        $hook                   Action Scheduler hook for the task.
@@ -139,7 +139,7 @@ function pmprobrevo_handle_task_result( $result, $hook, $args, $attempt, $in_act
 	/**
 	 * Filter the maximum number of retries for a failed Brevo sync.
 	 *
-	 * @since TBD
+	 * @since 1.0
 	 *
 	 * @param int $max_retries Maximum number of retries. Default 5.
 	 */
@@ -193,7 +193,7 @@ function pmprobrevo_handle_task_result( $result, $hook, $args, $attempt, $in_act
  * Creates or updates the contact and manages list memberships
  * based on their current membership levels.
  *
- * @since TBD
+ * @since 1.0
  *
  * @param int  $user_id      WordPress user ID.
  * @param bool $update_lists Whether to sync list memberships.
@@ -274,7 +274,7 @@ function pmprobrevo_sync_contact_for_user( $user_id, $update_lists = true ) {
 	/**
 	 * Filter contact data before sending to Brevo.
 	 *
-	 * @since TBD
+	 * @since 1.0
 	 *
 	 * @param array   $contact_data Data for the upsert.
 	 * @param WP_User $user         The WordPress user.
@@ -452,7 +452,7 @@ function pmprobrevo_sync_contact_for_user( $user_id, $update_lists = true ) {
  *
  * Runs from a task that carries the contact ID and email, because the WordPress user no longer exists.
  *
- * @since TBD
+ * @since 1.0
  *
  * @param int    $contact_id Brevo contact ID, or 0 if unknown.
  * @param string $email      Contact email address.
@@ -502,7 +502,7 @@ function pmprobrevo_remove_contact_from_controlled_lists( $contact_id, $email ) 
 /**
  * Run a queued deleted-user removal from Action Scheduler.
  *
- * @since TBD
+ * @since 1.0
  *
  * @param int    $contact_id Brevo contact ID, or 0 if unknown.
  * @param string $email      Contact email address.
@@ -526,7 +526,7 @@ add_action( 'pmprobrevo_remove_deleted_contact', 'pmprobrevo_run_remove_deleted_
  * so this checks for the duplicate_parameter code or a message saying the value already exists or is a duplicate.
  * A bare "exist" isn't enough: errors like "List ID does not exist" aren't conflicts.
  *
- * @since TBD
+ * @since 1.0
  *
  * @param array|WP_Error $result Result of an update request.
  * @return bool
@@ -559,7 +559,7 @@ function pmprobrevo_is_identifier_conflict( $result ) {
  * Uses the cached lists unless a refresh is requested.
  * A failed lookup is remembered for a few minutes, so syncs during a Brevo outage don't each wait on it.
  *
- * @since TBD
+ * @since 1.0
  *
  * @param bool $force_refresh Skip the cache.
  * @return int[]|null List IDs, or null if the lists could not be loaded.
@@ -585,7 +585,7 @@ function pmprobrevo_get_brevo_list_ids( $force_refresh = false ) {
  * Includes the lists assigned to any membership level, plus lists that were
  * unassigned from a level since members may still be on them.
  *
- * @since TBD
+ * @since 1.0
  *
  * @return array
  */
@@ -619,7 +619,7 @@ function pmprobrevo_get_controlled_list_ids() {
 	 * Only PMPro-controlled lists are removed when a member loses a level.
 	 * Lists not in this list are preserved even during level changes.
 	 *
-	 * @since TBD
+	 * @since 1.0
 	 *
 	 * @param array $controlled_list_ids All configured list IDs.
 	 */
@@ -635,7 +635,7 @@ function pmprobrevo_get_controlled_list_ids() {
  *
  * Fires after the membership level change is confirmed.
  *
- * @since TBD
+ * @since 1.0
  *
  * @param array $old_users_and_levels Array of user IDs and their old levels.
  */
@@ -653,7 +653,7 @@ add_action( 'pmpro_after_all_membership_level_changes', 'pmprobrevo_sync_users_a
 /**
  * When a user's profile is updated, sync their data to Brevo.
  *
- * @since TBD
+ * @since 1.0
  *
  * @param int $user_id WordPress user ID.
  */
@@ -676,7 +676,7 @@ add_action( 'profile_update', 'pmprobrevo_sync_user_on_profile_update', 10, 1 );
  *
  * Runs at priority 20 to fire after PMPro's save at priority 10.
  *
- * @since TBD
+ * @since 1.0
  */
 function pmprobrevo_sync_user_on_edit_member_user_fields_save() {
 	if ( empty( $_REQUEST['page'] ) || 'pmpro-member' !== $_REQUEST['page'] ) {
@@ -717,7 +717,7 @@ add_action( 'admin_init', 'pmprobrevo_sync_user_on_edit_member_user_fields_save'
  * Runs while the user's meta is still readable. The removal task carries the
  * contact ID and email because the user will be gone when it runs.
  *
- * @since TBD
+ * @since 1.0
  *
  * @param int $user_id WordPress user ID.
  */

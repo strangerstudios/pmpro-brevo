@@ -2,7 +2,7 @@
 Contributors: strangerstudios
 Tags: pmpro, brevo, email marketing, membership, sync
 Requires at least: 5.6
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
 Stable tag: 1.0
 License: GPLv3 or later
@@ -54,5 +54,5 @@ The plugin sends FIRSTNAME and LASTNAME when the member has them in WordPress. A
 
 == Changelog ==
 
-= 1.0 - TBD =
+= 1.0 - 2026-12-14 =
 * Initial release.
